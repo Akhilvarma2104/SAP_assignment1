@@ -1,0 +1,5 @@
+ID;name;contact;email;phone;city;country_code;isActive
+s001s001-0001-0001-0001-000000000001;TechParts India;Amit Shah;amit@techparts.in;+91-9876543210;Bangalore;IN;true
+s002s002-0002-0002-0002-000000000002;Global Electronics;Sarah Johnson;sarah@globalelec.com;+1-555-0123;San Jose;US;true
+s003s003-0003-0003-0003-000000000003;Tokyo Components;Yuki Tanaka;yuki@tokyocomp.jp;+81-3-1234-5678;Tokyo;JP;true
+s004s004-0004-0004-0004-000000000004;Berlin Hardware;Klaus Schmidt;klaus@berlinhw.de;+49-30-12345;Berlin;DE;true

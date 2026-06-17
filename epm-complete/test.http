@@ -1,0 +1,188 @@
+### 1. Get all Products (Basic Query)
+GET http://localhost:4004/odata/v4/admin/Products
+
+### 2. Get Products with Supplier details ($expand)
+GET http://localhost:4004/odata/v4/admin/Products?$expand=supplier
+
+### 3. Get Sales Orders with their Items ($expand)
+GET http://localhost:4004/odata/v4/admin/SalesOrders?$expand=items
+
+### 4. Filter Products by Stock Level ($filter)
+GET http://localhost:4004/odata/v4/admin/Products?$filter=stock lt 10
+
+### 5. Filter Products by Price ($filter)
+GET http://localhost:4004/odata/v4/admin/Products?$filter=price gt 500
+
+### 6. Get Products sorted by Price ($orderby)
+GET http://localhost:4004/odata/v4/admin/Products?$orderby=price desc
+
+### 7. Get Product Catalog View (Includes Calculated Fields)
+GET http://localhost:4004/odata/v4/report/ProductCatalog
+
+### 8. Get Low Stock Alert Report
+GET http://localhost:4004/odata/v4/report/LowStockAlert
+
+### 9. Get top 3 most expensive products ($top)
+GET http://localhost:4004/odata/v4/admin/Products?$top=3&$orderby=price desc
+
+### 10. Deep Insert: Create a Sales Order with Items
+POST http://localhost:4004/odata/v4/admin/SalesOrders
+Content-Type: application/json
+
+{
+    "orderNumber": "SO-999",
+    "orderDate": "2026-06-03",
+    "totalAmount": 2300.00,
+    "currency_code": "USD",
+    "status": "New",
+    "customer_ID": "C1",
+    "items": [
+        {
+            "product_ID": "P1",
+            "quantity": 1,
+            "unitPrice": 2000.00,
+            "netAmount": 2000.00
+        },
+        {
+            "product_ID": "P3",
+            "quantity": 1,
+            "unitPrice": 300.00,
+            "netAmount": 300.00
+        }
+    ]
+}
+
+
+
+
+
+
+
+
+###
+GET http://localhost:41307/odata/v4/admin/Products?$filter=name eq 'MacBook Pro'
+
+###
+GET http://localhost:41307/odata/v4/admin/Products?$filter=price gt 500
+
+
+###
+GET http://localhost:41307/odata/v4/admin/Products?$filter=price ge 500 and price le 1000
+
+###
+GET http://localhost:41307/odata/v4/admin/Products?$top=3&$orderby=price desc
+
+
+###
+GET http://localhost:41307/odata/v4/admin/Products?$filter=name eq 'MacBook Pro'
+
+###
+GET http://localhost:41307/odata/v4/admin/Products?$filter=year(orderDate) eq 2026
+
+
+
+@sales = http://localhost:43631/sales
+
+### Test 1: Create order without customer (should fail)
+POST {{sales}}/SalesOrders
+Content-Type: application/json
+
+{
+  "orderDate": "2026-06-15",
+  "items": [
+    { "product_ID": "p1000001-...", "quantity": 2, "unitPrice": 50.00 }
+  ]
+}
+
+### Test 2: Create order with past date (should fail)
+POST {{sales}}/SalesOrders
+Content-Type: application/json
+
+{
+  "customer_ID": "c1000001-...",
+  "orderDate": "2020-01-01",
+  "items": [
+    { "product_ID": "p1000001-...", "quantity": 2, "unitPrice": 50.00 }
+  ]
+}
+
+### Test 3: Create order with invalid item (quantity 0)
+POST {{sales}}/SalesOrders
+Content-Type: application/json
+
+{
+  "customer_ID": "c1000001-...",
+  "orderDate": "2026-06-15",
+  "items": [
+    { "product_ID": "p1000001-...", "quantity": 0, "unitPrice": 50.00 }
+  ]
+}
+
+### Test 4: Create valid order (should succeed + auto-calculate totals!)
+POST {{sales}}/SalesOrders
+Content-Type: application/json
+
+{
+  "customer_ID": "cu01cu01-0001-0001-0001-000000000001",
+  "orderNumber": "SO-201",
+  "orderDate": "2026-06-15",
+  "currency_code": "USD",
+  "items": [
+    { "product_ID": "p001p001-0001-0001-0001-000000000001", "quantity": 2, "unitPrice": 499.99 },
+    { "product_ID": "p002p002-0002-0002-0002-000000000002", "quantity": 1, "unitPrice": 29.99 }
+  ]
+}
+
+### Test 5: Try invalid status transition (New → Delivered should fail)
+PATCH {{sales}}/SalesOrders(488ed7b1-9ccd-4e3d-aadf-bfb7e22eb75c)
+Content-Type: application/json
+
+{
+  "status": "Delivered"
+}
+
+### Test 6: Valid status transition (New → Confirmed)
+PATCH {{sales}}/SalesOrders(488ed7b1-9ccd-4e3d-aadf-bfb7e22eb75c)
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+
+### Call unbound action: GenerateReport
+POST http://localhost:4004/analytics/GenerateReport
+Content-Type: application/json
+
+{
+  "reportType": "Sales",
+  "startDate": "2026-01-01",
+  "endDate": "2026-05-31"
+}
+
+
+
+
+### Confirm a specific order
+GET http://localhost:4004/sales/SalesOrders
+Content-Type: application/json
+
+{}
+
+### Cancel a specific order (with reason parameter)
+POST http://localhost:4004/sales/SalesOrders(so01so01-0001-0001-0001-000000000001)/SalesService.cancel
+Content-Type: application/json
+
+{
+  "reason": "Customer changed their mind"
+}
+
+### Ship an order (with tracking info)
+POST http://localhost:4004/sales/SalesOrders(so01so01-0001-0001-0001-000000000001)/SalesService.ship
+Content-Type: application/json
+
+{
+  "trackingNumber": "TRK-2026-ABC123",
+  "carrier": "FedEx"
+}
+

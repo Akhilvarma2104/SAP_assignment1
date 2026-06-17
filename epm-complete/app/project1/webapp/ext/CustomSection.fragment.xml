@@ -1,0 +1,11 @@
+<core:FragmentDefinition xmlns:core="sap.ui.core" xmlns="sap.m">
+    <VBox id="stockVisContainer" binding="{product}" class="sapUiSmallMargin">
+        <Title id="stockTitle" text="Stock Visualization" level="H3"/>
+        <ProgressIndicator id="stockIndicator"
+            percentValue="{= ${stock} / ${maxStock} * 100}"
+            displayValue="{= ${stock} + ' / ' + ${maxStock}}"
+            state="{= ${stock} > 20 ? 'Success' : ${stock} > 0 ? 'Warning' : 'Error'}"
+        />
+        <Text id="stockWarningText" text="Reorder needed: {= ${stock} &lt; ${minStock} ? 'Yes' : 'No'}" class="sapUiTinyMarginTop"/>
+    </VBox>
+</core:FragmentDefinition>
